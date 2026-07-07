@@ -2164,6 +2164,143 @@ label {
   filter: none;
 }
 
+/* ------------------------------------------------- Futuristic landing */
+.landing-particles {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0.55;
+}
+
+.landing-body .site-nav,
+.landing-body .landing-hero,
+.landing-body .hero-ticker {
+  position: relative;
+  z-index: 1;
+}
+
+/* Telemetry-style scrolling ticker under the nav. */
+.hero-ticker {
+  overflow: hidden;
+  border-bottom: 1px solid var(--line);
+  background: var(--surface-tint);
+  padding: 6px 0;
+}
+
+.hero-ticker-track {
+  display: inline-flex;
+  gap: 26px;
+  align-items: center;
+  white-space: nowrap;
+  color: var(--faint);
+  font-family: var(--mono);
+  font-size: 0.64rem;
+  letter-spacing: 0.18em;
+  animation: tickerScroll 32s linear infinite;
+  will-change: transform;
+}
+
+.hero-ticker-track span:nth-child(even) { color: var(--primary); font-size: 0.5rem; }
+
+@keyframes tickerScroll {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+
+/* Terminal-style boot line above the headline: types in, caret blinks. */
+.hero-boot {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin: 0 0 18px;
+  color: var(--primary);
+  font-family: var(--mono);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+}
+
+.hero-boot-text {
+  overflow: hidden;
+  white-space: nowrap;
+  max-width: 42ch;
+  animation: bootType 2.2s steps(42, end) both;
+}
+
+.hero-caret {
+  width: 7px;
+  height: 13px;
+  background: var(--primary);
+  box-shadow: 0 0 8px var(--glow-accent);
+  animation: caretBlink 1s steps(1) infinite;
+}
+
+@keyframes bootType {
+  from { max-width: 0; }
+  to { max-width: 42ch; }
+}
+
+/* Scanline shine sweeping across the accent words. */
+.hero-accent {
+  background: linear-gradient(100deg, var(--primary) 0%, var(--cyan) 38%, #fff6e0 50%, var(--cyan) 62%, var(--primary) 100%);
+  background-size: 220% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  animation: accentSweep 5.5s ease-in-out infinite;
+}
+
+@keyframes accentSweep {
+  0%, 100% { background-position: 0% 0; }
+  50% { background-position: 100% 0; }
+}
+
+/* A slow orbiting node around the horizon arc. */
+.hero-orbit {
+  position: absolute;
+  left: 50%;
+  top: 46%;
+  width: min(560px, 74%);
+  aspect-ratio: 2.6 / 1;
+  transform: translate(-50%, -50%);
+  border: 1px dashed rgba(240, 180, 81, 0.16);
+  border-radius: 50%;
+  animation: orbitSpin 26s linear infinite;
+}
+
+.hero-orbit-dot {
+  position: absolute;
+  top: -4px;
+  left: 50%;
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: var(--primary);
+  box-shadow: 0 0 12px var(--glow-accent), 0 0 26px var(--glow-accent);
+}
+
+@keyframes orbitSpin {
+  from { transform: translate(-50%, -50%) rotate(0deg); }
+  to { transform: translate(-50%, -50%) rotate(360deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-ticker-track,
+  .hero-boot-text,
+  .hero-caret,
+  .hero-accent,
+  .hero-orbit { animation: none; }
+}
+
+/* ------------------------------------------------------------ Feedback */
+.feedback-button { min-width: 34px; padding: 0 8px; }
+.feedback-button.feedback-sent {
+  border-color: var(--primary);
+  box-shadow: 0 0 10px var(--glow-accent);
+  opacity: 0.85;
+}
+
 /* --------------------------------------------------------------- Toasts */
 .toast-container {
   position: fixed;

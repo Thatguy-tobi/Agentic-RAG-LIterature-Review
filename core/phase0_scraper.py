@@ -14,6 +14,7 @@ from typing import Any, Callable
 
 import aiohttp
 
+from core import telemetry
 from core.config import get_settings
 from core.utils import read_json, sha256_file, slugify, write_json
 
@@ -353,7 +354,16 @@ class PaperScraper:
         results: list[dict[str, Any]] = []
         async with aiohttp.ClientSession(headers={"User-Agent": "AgenticRAG-FYP/1.0"}) as session:
             for index, candidate in enumerate(candidates, start=1):
-                results.append(await self._download_one(session, candidate, progress, index, len(candidates)))
+                result = await self._download_one(session, candidate, progress, index, len(candidates))
+                telemetry.emit(
+                    "ingest.paper",
+                    status="error" if result.get("status") == "failed" else "ok",
+                    paper_id=result.get("paper_id"),
+                    outcome=result.get("status"),
+                    title=candidate.title[:120],
+                    source=candidate.source,
+                )
+                results.append(result)
         return results
 
 

@@ -5,12 +5,14 @@ from __future__ import annotations
 import argparse
 import asyncio
 import logging
+import time
 from pathlib import Path
 from typing import Callable
 from xml.etree import ElementTree as ET
 
 import aiohttp
 
+from core import telemetry
 from core.config import get_settings
 from core.sections import classify_section
 from core.text_cleaning import clean_text
@@ -179,15 +181,28 @@ class GrobidExtractor:
         form.add_field("input", pdf_path.read_bytes(), filename=pdf_path.name, content_type="application/pdf")
         form.add_field("consolidateHeader", "1")
         url = f"{self.settings.grobid_url.rstrip('/')}/api/processFulltextDocument"
+        started = time.perf_counter()
         try:
             async with session.post(url, data=form, timeout=aiohttp.ClientTimeout(total=180)) as response:
                 response.raise_for_status()
                 tei_xml = await response.text()
             parsed = self.parse_tei(tei_xml, pdf_path)
             write_json(output_path, parsed)
+            telemetry.emit(
+                "extract.paper",
+                duration_ms=(time.perf_counter() - started) * 1000,
+                pdf=pdf_path.name,
+                sections=len(parsed.get("sections") or []),
+                references=len(parsed.get("references") or []),
+            )
             return output_path
         except Exception as exc:
             logger.warning("GROBID extraction failed for %s: %s", pdf_path.name, exc)
+            telemetry.emit(
+                "extract.paper", status="error",
+                duration_ms=(time.perf_counter() - started) * 1000,
+                pdf=pdf_path.name, error=str(exc)[:200],
+            )
             return None
 
     async def extract_all(self, progress: ProgressCallback | None = None) -> list[Path]:

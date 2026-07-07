@@ -405,6 +405,26 @@ function appendMessage(role, text, sources = [], meta = {}) {
     });
     actions.appendChild(copyButton);
 
+    // Feedback thumbs: aggregated in the Control Center's evaluation page.
+    [["👍", 1], ["👎", -1]].forEach(([glyph, rating]) => {
+      const thumb = document.createElement("button");
+      thumb.type = "button";
+      thumb.className = "copy-button feedback-button";
+      thumb.textContent = glyph;
+      thumb.addEventListener("click", async () => {
+        try {
+          await fetch("/api/feedback", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ rating, question: meta.question || "", conversation_id: activeConversationId }),
+          });
+          thumb.classList.add("feedback-sent");
+          thumb.disabled = true;
+        } catch (error) { /* non-critical */ }
+      });
+      actions.appendChild(thumb);
+    });
+
     // Export controls (only meaningful when the answer has sources to cite).
     if (sources.length > 0) {
       const exportSelect = document.createElement("select");

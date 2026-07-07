@@ -54,6 +54,11 @@ class GeminiJsonClient:
     async def generate_json(self, prompt: str, fallback: Any | None = None) -> Any:
         """Return parsed JSON, optionally falling back during offline demos."""
 
+        import time as _time
+
+        from core import telemetry
+
+        started = _time.perf_counter()
         try:
             model = self._load_model()
             response = await model.generate_content_async(
@@ -63,8 +68,20 @@ class GeminiJsonClient:
                     "response_mime_type": "application/json",
                 },
             )
-            return self._extract_json(response.text or "{}")
-        except Exception:
+            result = self._extract_json(response.text or "{}")
+            telemetry.emit(
+                "gemini.called",
+                duration_ms=(_time.perf_counter() - started) * 1000,
+                model=self.model_name,
+                prompt_chars=len(prompt),
+            )
+            return result
+        except Exception as exc:
+            telemetry.emit(
+                "gemini.called", status="error",
+                duration_ms=(_time.perf_counter() - started) * 1000,
+                model=self.model_name, error=str(exc)[:200], fallback_used=fallback is not None,
+            )
             if fallback is not None:
                 return fallback
             raise

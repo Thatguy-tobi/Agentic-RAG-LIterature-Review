@@ -239,6 +239,14 @@ class ChromaLiteratureStore:
                 }
             )
         collection.add(ids=ids, documents=chunks, embeddings=embeddings, metadatas=metadatas)
+        from core import telemetry
+
+        telemetry.emit(
+            "index.paper",
+            paper_id=paper_id,
+            title=str(document.get("title", ""))[:120],
+            chunks=len(chunks),
+        )
         return len(chunks)
 
     def index_all_processed(self) -> int:

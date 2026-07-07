@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>RAG Control Center</title>
+    <script src="{{ url_for('static', filename='js/theme.js') }}"></script>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/admin.css') }}">
+  </head>
+  <body class="admin-body">
+    <aside class="cc-rail" aria-label="Control Center navigation">
+      <div class="cc-brand">
+        <span class="cc-brand-mark">◆</span>
+        <span class="cc-brand-name">Control Center</span>
+      </div>
+      <nav class="cc-nav" id="cc-nav">
+        <a href="#overview" data-section="overview"><span class="cc-nav-num">1</span>Overview</a>
+        <a href="#documents" data-section="documents"><span class="cc-nav-num">2</span>Documents</a>
+        <a href="#retrieval" data-section="retrieval"><span class="cc-nav-num">3</span>Retrieval</a>
+        <a href="#generation" data-section="generation"><span class="cc-nav-num">4</span>Generation</a>
+        <a href="#evaluation" data-section="evaluation"><span class="cc-nav-num">5</span>Evaluation</a>
+        <a href="#analytics" data-section="analytics"><span class="cc-nav-num">6</span>Analytics</a>
+        <a href="#observability" data-section="observability"><span class="cc-nav-num">7</span>Observability</a>
+        <a href="#administration" data-section="administration"><span class="cc-nav-num">8</span>Administration</a>
+      </nav>
+      <div class="cc-rail-foot">
+        <a class="cc-back" href="{{ url_for('chat') }}">← Back to chat</a>
+        <span class="cc-user">{{ username }}</span>
+      </div>
+    </aside>
+
+    <main class="cc-main">
+      <header class="cc-topbar">
+        <h1 id="cc-title">Overview</h1>
+        <div class="cc-controls">
+          <label class="cc-range-label" for="cc-range">Range</label>
+          <select id="cc-range">
+            <option value="3600">1 hour</option>
+            <option value="86400" selected>24 hours</option>
+            <option value="604800">7 days</option>
+            <option value="2592000">30 days</option>
+            <option value="0">All time</option>
+          </select>
+          <button id="cc-live" class="cc-live is-live" type="button" title="Pause/resume live updates">
+            <span class="cc-live-dot"></span><span id="cc-live-label">Live</span>
+          </button>
+          <button id="cc-refresh" class="cc-refresh" type="button" title="Refresh">⟳</button>
+        </div>
+      </header>
+      <div id="cc-alerts" class="cc-alerts"></div>
+      <div id="cc-content" class="cc-content"></div>
+    </main>
+
+    <script src="{{ url_for('static', filename='js/admin.js') }}"></script>
+  </body>
+</html>

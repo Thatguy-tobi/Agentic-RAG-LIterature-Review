@@ -156,7 +156,8 @@ def create_app() -> Flask:
     @login_required
     def logout():
         logout_user()
-        return redirect(url_for("login"))
+        # Land on the marketing page rather than the sign-in form.
+        return redirect(url_for("index"))
 
     @app.get("/chat")
     @login_required
@@ -173,6 +174,69 @@ def create_app() -> Flask:
     @admin_required
     def users():
         return render_template("users.html", users=list_users(), status=request.args.get("status", ""))
+
+    @app.get("/admin")
+    @login_required
+    @admin_required
+    def control_center():
+        return render_template("control_center.html", username=current_user.username)
+
+    @app.route("/admin/api/<path:subpath>", methods=["GET", "POST", "PUT", "DELETE"])
+    @login_required
+    @admin_required
+    def admin_proxy(subpath: str):
+        """Proxy Control Center calls to the backend admin API.
+
+        The admin role is enforced HERE (the browser never holds the backend
+        key); the backend applies the shared X-API-Key like every other call.
+        """
+
+        url = _backend_url(f"/admin/{subpath}")
+        try:
+            if subpath == "events/stream":
+                def generate():
+                    with requests.get(url, headers=_backend_headers(), stream=True, timeout=3600) as backend:
+                        backend.raise_for_status()
+                        for line in backend.iter_lines(decode_unicode=True):
+                            if line:
+                                yield f"{line}\n\n"
+
+                return Response(stream_with_context(generate()), mimetype="text/event-stream")
+
+            response = requests.request(
+                request.method,
+                url,
+                params=request.args,
+                json=request.get_json(silent=True),
+                headers=_backend_headers(),
+                timeout=300,
+            )
+            if subpath.startswith("backup"):
+                download = Response(response.content, mimetype="application/zip", status=response.status_code)
+                download.headers["Content-Disposition"] = 'attachment; filename="rag-backup.zip"'
+                return download
+            return Response(response.content, status=response.status_code, mimetype="application/json")
+        except requests.RequestException as exc:
+            return jsonify({"error": str(exc)}), 502
+
+    @app.post("/api/feedback")
+    @login_required
+    def api_feedback():
+        payload = request.get_json(force=True)
+        try:
+            response = requests.post(
+                _backend_url("/feedback"),
+                json={
+                    "rating": payload.get("rating", 0),
+                    "question": payload.get("question", ""),
+                    "conversation_id": payload.get("conversation_id"),
+                },
+                headers=_backend_headers(),
+                timeout=10,
+            )
+            return jsonify({"ok": response.ok})
+        except requests.RequestException:
+            return jsonify({"ok": False})
 
     @app.post("/users/<int:user_id>/delete")
     @login_required

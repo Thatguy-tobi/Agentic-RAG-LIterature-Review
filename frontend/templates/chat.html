@@ -16,6 +16,7 @@
       <span class="user-pill">{{ username }}</span>
       <a class="top-link" href="{{ url_for('graph') }}">Graph</a>
       {% if current_user.is_admin %}
+        <a class="top-link" href="{{ url_for('control_center') }}">Control Center</a>
         <a class="top-link" href="{{ url_for('users') }}">Users</a>
       {% endif %}
       <a class="top-link" href="{{ url_for('change_password') }}">Password</a>

@@ -5,7 +5,7 @@
       "name": "frontend",
       "runtimeExecutable": "C:\\Users\\Work\\Documents\\FYP\\.venv\\Scripts\\python.exe",
       "runtimeArgs": ["frontend/app.py"],
-      "port": 8001
+      "port": 9001
     }
   ]
 }

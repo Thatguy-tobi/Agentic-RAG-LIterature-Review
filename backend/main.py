@@ -13,11 +13,12 @@ from pathlib import Path
 from typing import Any
 
 import aiohttp
-from fastapi import FastAPI, File, Form, UploadFile
+from fastapi import Body, FastAPI, File, Form, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse, StreamingResponse
 from pydantic import BaseModel, Field
 
+from core import telemetry
 from core.config import get_settings
 from core.phase0_scraper import PaperScraper
 from core.phase1_extractor import GrobidExtractor
@@ -78,24 +79,35 @@ async def require_api_key(request, call_next):
     expected = settings.backend_api_key
     if expected and request.url.path not in _OPEN_PATHS:
         provided = request.headers.get("x-api-key") or ""
-        if not hmac.compare_digest(provided, expected):
+        # A rotated key (Control Center) is accepted alongside the env key so
+        # rotation never locks the frontend out mid-swap.
+        rotated = str(telemetry.config_get("backend_api_key_extra") or "")
+        if not hmac.compare_digest(provided, expected) and not (
+            rotated and hmac.compare_digest(provided, rotated)
+        ):
             return JSONResponse(status_code=401, content={"detail": "Invalid or missing API key."})
     return await call_next(request)
 
 
 @app.middleware("http")
 async def request_trace(request, call_next):
-    """Attach a request id and log method/path/status/duration for each call."""
+    """Attach a trace id, log the request, and emit a telemetry event."""
 
-    request_id = uuid.uuid4().hex[:12]
+    request_id = telemetry.start_trace()
     started = time.perf_counter()
     response = await call_next(request)
     duration_ms = (time.perf_counter() - started) * 1000
     response.headers["X-Request-ID"] = request_id
-    # Progress streams are long-lived by design; logging them at INFO would
-    # drown the log, so only non-SSE requests are traced here.
-    if "/progress/" not in request.url.path:
-        logger.info("%s %s -> %s (%.0f ms) [%s]", request.method, request.url.path, response.status_code, duration_ms, request_id)
+    # Streams and the Control Center's own polling would drown the log/event
+    # stream in noise, so only functional endpoints are traced.
+    path = request.url.path
+    if "/progress/" not in path and not path.startswith("/admin") and path != "/health":
+        logger.info("%s %s -> %s (%.0f ms) [%s]", request.method, path, response.status_code, duration_ms, request_id)
+        telemetry.emit(
+            "request.completed",
+            status="ok" if response.status_code < 500 else "error",
+            duration_ms=duration_ms, method=request.method, path=path, code=response.status_code,
+        )
     return response
 
 
@@ -175,6 +187,23 @@ async def _startup_warmup() -> None:
     # documented setting that nothing read).
     if settings.load_llm_on_startup:
         asyncio.create_task(asyncio.to_thread(_warm_models))
+
+
+# Control Center admin API (health, KPIs, events, documents, evaluation,
+# analytics, config, prompts, backups). Same X-API-Key trust boundary; the
+# Flask frontend additionally restricts its /admin proxy to admin users.
+from backend.admin import build_admin_router  # noqa: E402
+
+app.include_router(build_admin_router(pipeline, jobs, job_tasks))
+
+
+@app.post("/feedback")
+async def feedback(payload: dict = Body(...)) -> dict[str, Any]:
+    """User thumbs up/down on an answer (aggregated in the Control Center)."""
+
+    rating = 1 if int(payload.get("rating", 0)) > 0 else -1
+    telemetry.add_feedback(rating, str(payload.get("question") or ""), payload.get("conversation_id"))
+    return {"ok": True}
 
 # Finished jobs are kept briefly so the SSE stream can deliver the final state,
 # then pruned. Without this the in-memory job dictionaries grow for the whole
@@ -267,6 +296,11 @@ async def _run_research_job(
     extracted: list[Path] = []
     downloads: list[dict[str, Any]] = []
     search_plan: dict[str, Any] = {}
+    # The job id doubles as the trace id, tying every pipeline event
+    # (routing, downloads, extraction, retrieval, generation) to this job.
+    telemetry.start_trace(job_id)
+    telemetry.record_job(job_id, "research", "running", message=question[:200])
+    telemetry.emit("job.started", kind="research", job_id=job_id, question=question[:200])
     try:
         # Agentic routing decision. This single Gemini call is reused for the
         # final answer (passed into pipeline.answer) so we never plan twice.
@@ -385,12 +419,19 @@ async def _run_research_job(
         job.status = "failed"
         job.message = str(exc)
         job.errors.append(str(exc))
+        telemetry.emit("error.raised", status="error", kind_detail="research_job", error=str(exc)[:300])
     finally:
+        telemetry.record_job(job_id, "research", job.status, message=(job.message or "")[:300])
+        telemetry.emit("job.finished", status="error" if job.status == "failed" else "ok",
+                       kind="research", job_id=job_id, outcome=job.status)
         job_tasks.pop(job_id, None)
 
 
 async def _run_ingestion(job_id: str, request: IngestRequest) -> None:
     job = jobs[job_id]
+    telemetry.start_trace(job_id)
+    telemetry.record_job(job_id, "ingest", "running", message=request.query[:200])
+    telemetry.emit("job.started", kind="ingest", job_id=job_id)
     try:
         _set_progress(job_id, "optimize", "Extracting core concept with Gemini", 0, 1)
         search_plan = await QueryTransformer().transform_for_ingestion(request.query)
@@ -447,7 +488,11 @@ async def _run_ingestion(job_id: str, request: IngestRequest) -> None:
         job.status = "failed"
         job.message = str(exc)
         job.errors.append(str(exc))
+        telemetry.emit("error.raised", status="error", kind_detail="ingest_job", error=str(exc)[:300])
     finally:
+        telemetry.record_job(job_id, "ingest", job.status, message=(job.message or "")[:300])
+        telemetry.emit("job.finished", status="error" if job.status == "failed" else "ok",
+                       kind="ingest", job_id=job_id, outcome=job.status)
         job_tasks.pop(job_id, None)
 
 

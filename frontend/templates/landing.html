@@ -8,6 +8,9 @@
     <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
   </head>
   <body class="landing-body">
+    <!-- Ambient particle constellation (canvas, palette-tinted, reduced-motion aware). -->
+    <canvas id="landing-particles" class="landing-particles" aria-hidden="true"></canvas>
+
     <!-- Top nav (picture 2 style): glowing vertical light beam down the centre. -->
     <header class="site-nav">
       <span class="nav-beam" aria-hidden="true"></span>
@@ -37,10 +40,30 @@
       </div>
     </header>
 
+    <!-- Live-telemetry style ticker strip. -->
+    <div class="hero-ticker" aria-hidden="true">
+      <div class="hero-ticker-track">
+        <span>DRAGON+ ENCODERS ONLINE</span><span>◆</span>
+        <span>CROSS-ENCODER RERANKER ACTIVE</span><span>◆</span>
+        <span>REACT LOOP ×2</span><span>◆</span>
+        <span>GEMINI ROUTER LINKED</span><span>◆</span>
+        <span>7 CITATION STYLES</span><span>◆</span>
+        <span>GROBID EXTRACTION READY</span><span>◆</span>
+        <span>DRAGON+ ENCODERS ONLINE</span><span>◆</span>
+        <span>CROSS-ENCODER RERANKER ACTIVE</span><span>◆</span>
+        <span>REACT LOOP ×2</span><span>◆</span>
+        <span>GEMINI ROUTER LINKED</span><span>◆</span>
+        <span>7 CITATION STYLES</span><span>◆</span>
+        <span>GROBID EXTRACTION READY</span><span>◆</span>
+      </div>
+    </div>
+
     <!-- Hero (picture 1 style): two-tone headline, dual CTA, glowing arc of cards. -->
     <main class="landing-hero">
       <span class="scroll-tag scroll-tag-left" aria-hidden="true">[SCROLL]</span>
       <span class="scroll-tag scroll-tag-right" aria-hidden="true">[SCROLL]</span>
+
+      <p class="hero-boot" aria-hidden="true"><span class="hero-boot-text">SYSTEM ONLINE — AGENTIC RETRIEVAL STACK</span><span class="hero-caret"></span></p>
 
       <h1 class="hero-title">
         Your <span class="hero-accent">Research Assistant</span><br>
@@ -58,6 +81,7 @@
       <!-- Floating glass cards riding a glowing horizon arc. -->
       <div class="hero-stage" aria-hidden="true">
         <div class="hero-arc"></div>
+        <div class="hero-orbit"><span class="hero-orbit-dot"></span></div>
 
         <div class="float-card float-card-metric">
           <span class="metric-tag">Retrieval hit@5</span>
@@ -80,5 +104,6 @@
         </div>
       </div>
     </main>
+    <script src="{{ url_for('static', filename='js/landing.js') }}"></script>
   </body>
 </html>
