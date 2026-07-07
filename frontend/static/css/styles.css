@@ -1868,18 +1868,6 @@ label {
   overflow: hidden;
 }
 
-.scroll-tag {
-  position: absolute;
-  bottom: 18px;
-  font-family: var(--mono);
-  font-size: 0.68rem;
-  letter-spacing: 0.22em;
-  color: var(--muted);
-}
-
-.scroll-tag-left { left: clamp(16px, 4vw, 40px); }
-.scroll-tag-right { right: clamp(16px, 4vw, 40px); }
-
 .hero-title {
   margin: 0;
   font-size: clamp(2.4rem, 6.6vw, 5rem);
