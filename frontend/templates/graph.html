@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Citation Graph</title>
+    <script src="{{ url_for('static', filename='js/theme.js') }}"></script>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="brand-lockup">
+        <span class="brand">Academic RAG</span>
+        <span class="brand-subtitle">Citation graph</span>
+      </div>
+      <span class="user-pill">{{ username }}</span>
+      <a class="top-link" href="{{ url_for('chat') }}">Chat</a>
+      <button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch theme" title="Switch theme">
+        <span class="theme-icon theme-sun" aria-hidden="true">☀</span>
+        <span class="theme-icon theme-moon" aria-hidden="true">☾</span>
+      </button>
+      <form method="post" action="{{ url_for('logout') }}">
+        <button class="icon-text" type="submit">Log out</button>
+      </form>
+    </header>
+
+    <main class="graph-layout">
+      <div class="graph-toolbar">
+        <label class="switch-control">
+          <input id="include-all" type="checkbox">
+          <span class="switch-slider"></span>
+          <span>Show all references</span>
+        </label>
+        <span class="graph-legend">
+          <span class="dot paper"></span> Paper
+          <span class="dot reference"></span> Shared reference
+        </span>
+        <span id="graph-status" class="graph-status"></span>
+      </div>
+      <div id="graph-container" class="graph-container">
+        <svg id="graph-svg" aria-label="Citation graph"></svg>
+      </div>
+    </main>
+
+    <script src="{{ url_for('static', filename='js/graph.js') }}"></script>
+  </body>
+</html>

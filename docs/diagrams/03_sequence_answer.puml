@@ -1,0 +1,50 @@
+@startuml sequence_answer
+title Sequence Diagram - Research / Answer Flow
+
+actor Researcher
+participant "Flask Frontend" as FE
+participant "FastAPI Backend" as BE
+participant "AgenticRagPipeline" as PIPE
+participant "Gemini API" as GEM
+participant "PaperScraper" as SCR
+participant "GROBID" as GRB
+database "ChromaDB\n(DRAGON+)" as CHR
+participant "Cross-Encoder\nReranker" as RR
+participant "Local LLM\n(Gemma 4)" as LLM
+
+Researcher -> FE : Ask question (+ optional PDF, citation style)
+FE -> BE : POST /research/start
+BE --> FE : job_id
+FE -> BE : GET /research/progress/{job_id} (SSE)
+
+activate BE
+BE -> PIPE : plan(question)
+PIPE -> GEM : route + boolean query (JSON)
+GEM --> PIPE : {route, boolean_query, section}
+
+alt route == clarify
+  PIPE --> BE : clarifying question
+else route == download_then_rag (or user toggle)
+  BE -> SCR : download(query)
+  SCR -> GRB : extract PDFs
+  GRB --> SCR : structured JSON
+  SCR --> BE : downloaded papers
+  BE -> CHR : embed + index chunks
+end
+
+loop ReAct loop (<= max_iterations)
+  PIPE -> CHR : search(query, k, section)
+  CHR --> PIPE : candidate chunks
+  PIPE -> RR : rerank(question, pool)
+  RR --> PIPE : top-k chunks
+  PIPE -> GEM : reflect(sufficient?)
+  GEM --> PIPE : {sufficient, refined_query}
+end
+
+PIPE -> LLM : generate(question, cited context)
+LLM --> PIPE : answer tokens (stream)
+PIPE --> BE : answer + sources
+BE --> FE : SSE: progress + tokens + final result
+deactivate BE
+FE --> Researcher : streamed answer with clickable citations
+@enduml

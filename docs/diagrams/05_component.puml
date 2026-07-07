@@ -1,0 +1,59 @@
+@startuml component
+skinparam componentStyle rectangle
+title Component Diagram - Agentic RAG System
+
+actor User
+
+package "Flask Frontend (Render)" {
+  component "Auth & Accounts" as AUTH
+  component "Chat UI" as UI
+  component "SSE Proxy" as SSE
+  component "Export" as EXP
+  component "Graph Page" as GP
+  database "SQLite\n(users, conversations)" as SQL
+}
+
+package "FastAPI Backend (RunPod)" {
+  component "REST API\n/query /research /graph" as API
+  component "Job Manager + SSE" as JOB
+}
+
+package "Core RAG Pipeline" {
+  component "AgenticRagPipeline" as PIPE
+  component "DRAGON+ Embedder" as EMB
+  component "Cross-Encoder Reranker" as RR
+  component "PaperScraper" as SCR
+  component "GrobidExtractor" as EXT
+  component "LocalGemmaGenerator" as GEN
+  component "QueryTransformer" as QT
+  component "Citations / Exporters / Graph" as CIT
+}
+
+database "ChromaDB\n(vector store)" as CHR
+cloud "Gemini API" as GEM
+cloud "arXiv / Semantic Scholar" as SRC
+node "GROBID Service" as GRB
+node "Local LLM\n(Ollama / transformers)" as LLM
+
+User --> UI : HTTPS
+AUTH --> SQL
+UI --> SSE
+EXP --> API
+GP --> API
+SSE --> API : HTTPS + X-API-Key
+API --> JOB
+JOB --> PIPE
+PIPE --> EMB
+PIPE --> RR
+PIPE --> QT
+PIPE --> GEN
+PIPE --> SCR
+PIPE --> CIT
+SCR --> EXT
+EMB --> CHR
+QT --> GEM
+PIPE --> GEM
+SCR --> SRC
+EXT --> GRB
+GEN --> LLM
+@enduml

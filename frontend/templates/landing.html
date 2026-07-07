@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Academic RAG — Your Research Assistant</title>
+    <script src="{{ url_for('static', filename='js/theme.js') }}"></script>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+  </head>
+  <body class="landing-body">
+    <!-- Top nav (picture 2 style): glowing vertical light beam down the centre. -->
+    <header class="site-nav">
+      <span class="nav-beam" aria-hidden="true"></span>
+
+      <a class="nav-brand" href="{{ url_for('index') }}">
+        <span class="nav-logo" aria-hidden="true">◆</span>
+        <span class="nav-brand-name">Academic RAG</span>
+      </a>
+
+      <nav class="nav-links" aria-label="Primary">
+        <a href="{{ url_for('index') }}">Home</a>
+        <a href="#features">Features</a>
+        <a href="#about">About</a>
+        <a href="#docs">Docs</a>
+        <a href="#contact">Contact</a>
+      </nav>
+
+      <div class="nav-actions">
+        <button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch theme" title="Switch theme">
+          <span class="theme-icon theme-sun" aria-hidden="true">☀</span>
+          <span class="theme-icon theme-moon" aria-hidden="true">☾</span>
+        </button>
+        <a class="nav-pill nav-pill-ghost" href="{{ url_for('register') }}">Sign up</a>
+        <a class="nav-pill nav-pill-solid" href="{{ url_for('login') }}">
+          Log in <span class="nav-pill-arrow" aria-hidden="true">↗</span>
+        </a>
+      </div>
+    </header>
+
+    <!-- Hero (picture 1 style): two-tone headline, dual CTA, glowing arc of cards. -->
+    <main class="landing-hero">
+      <span class="scroll-tag scroll-tag-left" aria-hidden="true">[SCROLL]</span>
+      <span class="scroll-tag scroll-tag-right" aria-hidden="true">[SCROLL]</span>
+
+      <h1 class="hero-title">
+        Your <span class="hero-accent">Research Assistant</span><br>
+        for Scholarly Work
+      </h1>
+
+      <p class="hero-sub">
+        Search, retrieve and cite Computer Science literature — agentic two-stage
+        retrieval, section-aware answers and clickable citations, with zero setup.
+        Grounded. Auditable. Lightning fast.
+      </p>
+
+      <div class="hero-divider" aria-hidden="true"><span class="hero-divider-mark">✳</span></div>
+
+      <!-- Floating glass cards riding a glowing horizon arc. -->
+      <div class="hero-stage" aria-hidden="true">
+        <div class="hero-arc"></div>
+
+        <div class="float-card float-card-metric">
+          <span class="metric-tag">Retrieval hit@5</span>
+          <span class="metric-value">0.92</span>
+          <span class="metric-foot">re-ranked · two-stage</span>
+          <svg class="metric-spark" viewBox="0 0 120 40" preserveAspectRatio="none">
+            <path d="M0,32 C20,30 28,12 44,16 C60,20 72,6 90,10 C104,13 112,8 120,4" />
+          </svg>
+        </div>
+
+        <div class="float-card float-card-chip float-chip-a">Vector Store</div>
+        <div class="float-card float-card-chip float-chip-b">Cross-Encoder</div>
+        <div class="float-card float-card-chip float-chip-c">GROBID</div>
+
+        <div class="chat-orb">
+          <div class="orb-bubble orb-bubble-1">What method does this paper use?</div>
+          <div class="orb-bubble orb-bubble-2">Summarise the results section.</div>
+          <div class="orb-bubble orb-bubble-3">Which works does it cite?</div>
+          <div class="orb-tagline">Get grounded answers with citations, every time.</div>
+        </div>
+      </div>
+    </main>
+  </body>
+</html>

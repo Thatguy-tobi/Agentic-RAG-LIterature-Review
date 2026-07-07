@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Academic RAG Login</title>
+    <script src="{{ url_for('static', filename='js/theme.js') }}"></script>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+  </head>
+  <body class="login-body">
+    <button class="theme-toggle auth-theme-toggle" type="button" data-theme-toggle aria-label="Switch to day mode" title="Switch theme">
+      <span class="theme-icon theme-sun" aria-hidden="true">☀</span>
+      <span class="theme-icon theme-moon" aria-hidden="true">☾</span>
+    </button>
+    <main class="login-shell">
+      <section class="login-panel" aria-labelledby="login-title">
+        <h1 id="login-title">Academic RAG</h1>
+        <p>Sign in to search, ingest, and cite Computer Science literature.</p>
+        {% if error %}
+          <div class="error-banner">{{ error }}</div>
+        {% endif %}
+        <form method="post" class="login-form">
+          <label for="username">Username</label>
+          <input id="username" name="username" type="text" autocomplete="username" required>
+
+          <label for="password">Password</label>
+          <input id="password" name="password" type="password" autocomplete="current-password" required>
+
+          <label class="remember-row">
+            <input name="remember" type="checkbox">
+            <span>Keep me signed in</span>
+          </label>
+
+          <button type="submit">Sign in</button>
+        </form>
+        <p class="auth-switch">No account yet? <a href="{{ url_for('register') }}">Create one</a></p>
+      </section>
+    </main>
+  </body>
+</html>

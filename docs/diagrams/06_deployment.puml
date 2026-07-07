@@ -1,0 +1,43 @@
+@startuml deployment
+title Deployment Diagram - Render + RunPod Topology
+
+node "Client Device" {
+  artifact "Web Browser" as Browser
+}
+
+node "Render (Web Service)" as Render {
+  artifact "Flask Frontend\n(gunicorn)" as Flask
+  database "SQLite on\nPersistent Disk" as SQLite
+  Flask --> SQLite
+}
+
+node "RunPod GPU Pod (A6000)" as Backend {
+  artifact "FastAPI Backend\n(uvicorn)" as Fastapi
+  artifact "Core RAG Pipeline" as Core
+  artifact "DRAGON+ / Cross-Encoder" as Models
+  artifact "Local LLM\n(Gemma 4, transformers/Ollama)" as LLM
+  database "Network Volume\n(ChromaDB + model weights)" as Vol
+  Fastapi --> Core
+  Core --> Models
+  Core --> LLM
+  Models --> Vol
+  LLM --> Vol
+}
+
+node "RunPod Pod (GROBID)" as Grobidnode {
+  artifact "GROBID Service" as Grobid
+}
+
+cloud "Google Cloud" {
+  artifact "Gemini API" as Gemini
+}
+cloud "Academic Sources" {
+  artifact "arXiv / Semantic Scholar" as Sources
+}
+
+Browser --> Flask : HTTPS
+Flask --> Fastapi : HTTPS + X-API-Key
+Core --> Grobid : HTTP :8070
+Core --> Gemini : HTTPS
+Core --> Sources : HTTPS
+@enduml

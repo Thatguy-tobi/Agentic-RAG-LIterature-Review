@@ -1,0 +1,12 @@
+.venv/
+data/
+logs/
+frontend/
+docs/
+__pycache__/
+*.pyc
+.env
+.git/
+.claude/
+*.zip
+*.tar.gz

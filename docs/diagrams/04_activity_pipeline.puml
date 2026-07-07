@@ -1,0 +1,38 @@
+@startuml activity_pipeline
+title Activity Diagram - Agentic Research Pipeline
+
+start
+:Receive question (+ optional PDF, citation style);
+:Plan & route with Gemini;
+if (Route?) then (clarify)
+  :Return clarifying question;
+  stop
+else (rag / download_then_rag)
+endif
+
+if (PDF uploaded?) then (yes)
+  :Extract uploaded PDF via GROBID;
+  :Embed & index into ChromaDB;
+else (no)
+endif
+
+if (Fetch new papers?\n(user toggle or agent)) then (yes)
+  :Optimize search query (Gemini);
+  :Scrape arXiv / Semantic Scholar;
+  :Extract PDFs via GROBID;
+  :Embed & index into ChromaDB;
+else (no)
+endif
+
+repeat
+  :Retrieve candidates (DRAGON+ bi-encoder);
+  :Re-rank (cross-encoder), keep top-k;
+  :Reflect on sufficiency (Gemini);
+repeat while (Evidence insufficient\n& better query found?) is (yes)
+->no;
+
+:Attach citations (chosen style);
+:Generate grounded answer (LLM, streamed);
+:Return answer + sources;
+stop
+@enduml

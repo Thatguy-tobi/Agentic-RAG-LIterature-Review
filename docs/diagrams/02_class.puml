@@ -1,0 +1,100 @@
+@startuml class
+skinparam classAttributeIconSize 0
+hide empty members
+title Class Diagram - Core Pipeline & Frontend Models
+
+class AgenticRagPipeline {
+  + plan(question, history) : dict
+  + reflect(question, snippets) : dict
+  + answer(question, top_k) : dict
+}
+
+class LocalGemmaGenerator {
+  - provider
+  - model_name
+  + generate(question, contexts, style, on_token) : str
+}
+
+class GeminiJsonClient {
+  + generate_json(prompt, fallback) : Any
+}
+
+class QueryTransformer {
+  + transform(text) : dict
+  + transform_for_ingestion(text) : dict
+}
+
+class ChromaLiteratureStore {
+  + index_processed_file(path) : int
+  + search(query, top_k, section) : list
+  + has_paper() : bool
+  + section_chunks(doc) : list
+}
+
+class DragonPlusEmbedder {
+  + encode(texts, is_query) : list
+}
+
+class CrossEncoderReranker {
+  - enabled
+  + score(query, passages) : list
+  + rerank(query, matches, top_k) : list
+}
+
+class PaperScraper {
+  + find_candidates(query, max) : list
+  + download(query, max, progress) : list
+}
+
+class GrobidExtractor {
+  + extract_one(session, pdf) : Path
+  + parse_tei(xml, pdf) : dict
+}
+
+class Citations <<utility>> {
+  + format_source(style, idx, authors, year, title) : dict
+}
+
+class Exporters <<utility>> {
+  + export_document(fmt, question, answer, sources) : tuple
+}
+
+class CitationGraph <<utility>> {
+  + build_citation_graph(dir, include_all) : dict
+}
+
+class AppUser {
+  + id : int
+  + username : str
+  + email : str
+  + role : str
+  + is_admin() : bool
+}
+
+class Conversation {
+  + id : int
+  + user_id : int
+  + title : str
+}
+
+class Message {
+  + id : int
+  + conversation_id : int
+  + role : str
+  + content : str
+  + sources : json
+}
+
+AgenticRagPipeline o--> ChromaLiteratureStore
+AgenticRagPipeline o--> QueryTransformer
+AgenticRagPipeline o--> GeminiJsonClient
+AgenticRagPipeline o--> LocalGemmaGenerator
+AgenticRagPipeline o--> CrossEncoderReranker
+ChromaLiteratureStore o--> DragonPlusEmbedder
+QueryTransformer ..> GeminiJsonClient
+PaperScraper ..> ChromaLiteratureStore : dedup check
+GrobidExtractor ..> ChromaLiteratureStore : produces JSON for
+AgenticRagPipeline ..> Citations
+AppUser "1" o--> "0..*" Conversation
+Conversation "1" o--> "0..*" Message
+@enduml

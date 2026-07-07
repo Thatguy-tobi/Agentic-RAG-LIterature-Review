@@ -1,0 +1,15 @@
+# Slim dependency set for the Flask FRONTEND only (Render).
+# The frontend is a thin presentation/proxy layer: it never loads torch,
+# transformers, chromadb, or fastapi. Installing the full requirements.txt on
+# Render would pull ~2GB of GPU/ML wheels for nothing and can blow the build.
+#
+# Use this file as the Render build:  pip install -r requirements-frontend.txt
+Flask>=3.0.3
+Flask-Login>=0.6.3
+Werkzeug>=3.0.4
+requests>=2.32.3
+python-dotenv>=1.0.1
+pydantic>=2.8.2
+pydantic-settings>=2.4.0
+python-docx>=1.1.2
+gunicorn>=22.0.0

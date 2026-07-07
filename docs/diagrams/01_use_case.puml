@@ -1,0 +1,63 @@
+@startuml use_case
+left to right direction
+skinparam packageStyle rectangle
+title Use Case Diagram - Agentic RAG for CS Literature Review
+
+actor "Researcher" as User
+actor "Administrator" as Admin
+Admin --|> User
+
+actor "Gemini API" as Gemini
+actor "arXiv / Semantic Scholar" as Sources
+actor "GROBID" as Grobid
+actor "Local LLM (Gemma 4)" as LLM
+
+rectangle "Agentic RAG System" {
+  usecase "Register account" as UC_Reg
+  usecase "Log in / Log out" as UC_Login
+  usecase "Change password" as UC_Pwd
+  usecase "Ask research question" as UC_Ask
+  usecase "Upload PDF" as UC_Upload
+  usecase "Fetch new papers from web" as UC_Fetch
+  usecase "Choose citation style" as UC_Style
+  usecase "View cited answer (streamed)" as UC_View
+  usecase "Save & recall conversations" as UC_Conv
+  usecase "Delete chat" as UC_Del
+  usecase "View citation graph" as UC_Graph
+  usecase "Export answer\n(MD/HTML/BibTeX/DOCX)" as UC_Export
+  usecase "Manage users" as UC_Admin
+
+  usecase "Route & transform query" as UC_Route
+  usecase "Retrieve & re-rank context" as UC_Retrieve
+  usecase "Generate grounded answer" as UC_Gen
+  usecase "Extract PDF text" as UC_Extract
+  usecase "Embed & index chunks" as UC_Index
+}
+
+User --> UC_Reg
+User --> UC_Login
+User --> UC_Pwd
+User --> UC_Ask
+User --> UC_Upload
+User --> UC_Fetch
+User --> UC_Style
+User --> UC_View
+User --> UC_Conv
+User --> UC_Del
+User --> UC_Graph
+User --> UC_Export
+Admin --> UC_Admin
+
+UC_Ask ..> UC_Route : <<include>>
+UC_Ask ..> UC_Retrieve : <<include>>
+UC_Ask ..> UC_Gen : <<include>>
+UC_Upload ..> UC_Extract : <<include>>
+UC_Upload ..> UC_Index : <<include>>
+UC_Fetch ..> UC_Extract : <<include>>
+UC_Fetch ..> UC_Index : <<include>>
+
+UC_Route --> Gemini
+UC_Fetch --> Sources
+UC_Extract --> Grobid
+UC_Gen --> LLM
+@enduml

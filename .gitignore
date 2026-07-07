@@ -1,0 +1,26 @@
+# Secrets — never commit credentials; use .env.example as the template.
+.env
+
+# Virtual environments
+.venv/
+venv/
+
+# Python artifacts
+__pycache__/
+*.pyc
+*.pyo
+
+# Data and runtime state (large binaries, user DB, vector index, downloads)
+data/
+logs/
+
+# Archives from deploy transfers
+*.zip
+*.tar.gz
+
+# Editor/OS noise
+.vscode/
+.idea/
+Thumbs.db
+.DS_Store
+.claude/settings.local.json
