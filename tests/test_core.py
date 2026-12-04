@@ -13,14 +13,14 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from core.citations import in_text, normalize_style, reference
-from core.exporters import build_bibtex, build_html, build_markdown
-from core.graph import build_citation_graph
-from core.prompts import build_generation_prompt
-from core.rag_pipeline import diversify_matches, format_history
-from core.sections import classify_section, normalize_section
-from core.text_cleaning import clean_text
-from core.vector_store import ChromaLiteratureStore
+from src.logic.citations import in_text, normalize_style, reference
+from src.logic.export_formats import build_bibtex, build_html, build_markdown
+from src.logic.citation_graph import build_citation_graph
+from src.agent.prompts import build_generation_prompt
+from src.agent.pipeline import diversify_matches, format_history
+from src.logic.sections import classify_section, normalize_section
+from src.logic.text_cleaning import clean_text
+from src.connections.search_index import ChromaLiteratureStore
 
 
 class TextCleaningTests(unittest.TestCase):

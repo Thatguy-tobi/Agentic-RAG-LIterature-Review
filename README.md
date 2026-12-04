@@ -1,147 +1,158 @@
-# Agentic RAG Pipeline for Academic Literature
+# Agentic RAG assistant for Computer Science papers
 
-This project is a defense-ready RAG system for Computer Science literature,
-built as a layered client-server architecture (Flask presentation tier, FastAPI
-application tier, ChromaDB data tier): it scrapes papers, extracts structured
-text with GROBID, embeds them with DRAGON+, retrieves with a re-ranked
-two-stage pipeline driven by an agentic loop, and answers with cited, streamed
-responses through a Gemini-style web UI.
+A research assistant for Computer Science literature: you ask a question, it finds
+and reads the relevant papers, and it answers with clickable citations in the style
+you choose. It finds papers on arXiv and Semantic Scholar, extracts their text with
+GROBID, searches them with DRAGON+ and a re-ranker inside an agent loop driven by
+Gemini, and writes the answer with a local Gemma model.
 
-## Features
+## Where things are
 
-- Agentic routing: each question is routed to retrieve, fetch-then-retrieve, or
-  ask-a-clarifying-question.
-- Two-stage retrieval: DRAGON+ bi-encoder recall + cross-encoder re-ranking.
-- ReAct loop: retrieve -> reflect on sufficiency -> refine query -> retrieve,
-  with the reasoning steps streamed live.
-- Section-aware retrieval: questions about "methods" or "results" filter to
-  those sections of papers.
-- Multi-style citations (APA, MLA, IEEE, AMA, Harvard, Chicago, Vancouver) with
-  clickable in-text markers that jump to the source.
-- Token-by-token streamed answers.
-- Per-user accounts and saved conversations with recall.
-- Citation-graph visualization of how the library connects.
-- Export any answer to Markdown, HTML, BibTeX, or Word.
-- An evaluation harness that measures retrieval quality and the re-ranker's lift.
+| Folder | In plain words |
+|---|---|
+| `src/` | The app's code (website, API, agent, connections, rules, monitoring) |
+| `src/website/` | The web pages people use (Flask) |
+| `src/api/` | The back-end service the website calls (FastAPI) |
+| `src/agent/` | The AI agent: plans, searches, checks its evidence, writes the answer |
+| `src/connections/` | Code that talks to an outside service or model |
+| `src/logic/` | Our own rules: citations, sections, graph, export, text cleaning |
+| `src/monitoring/` | The activity log behind the admin Control Center |
+| `src/settings.py` | Every setting and every folder/file path, in one place |
+| `build_knowledge/` | Scripts to fill the paper library by hand, run in order (`step1_`, `step2_`, `step3_`) |
+| `fine_tuning/` | Scripts to teach the local answer model to cite, run in order |
+| `experiments/` | One script per question we test, named after the question |
+| `results/` | Reports written by the experiments |
+| `local_data/` | Files made on your machine (papers, index, databases, logs) — git-ignored |
+| `tests/` | Automatic checks |
+| `docs/` | Docs for people: decisions, diagrams, file structure, project history |
 
-## Services and modules
+A table of every file is in [docs/file-structure.md](docs/file-structure.md).
 
-- `backend/main.py`: FastAPI service for research jobs, SSE progress, retrieval,
-  generation, and the citation graph endpoint.
-- `frontend/app.py`: Flask web GUI (login, Gemini-style chat, conversations,
-  citation-style picker, export, graph page, live progress).
-- `core/rag_pipeline.py`: the agentic pipeline (plan/route, ReAct loop, two-stage
-  retrieval, generation, streaming).
-- `core/phase0_scraper.py`: async arXiv/Semantic Scholar PDF downloader with deduplication.
-- `core/phase1_extractor.py`: GROBID TEI extraction into JSON (sections + references).
-- `core/query_transformer.py`: Gemini-powered boolean query transformer.
-- `core/phase1_5_dataset_builder.py`: JSON chunking and flashcard dataset generation.
-- `core/vector_store.py`: DRAGON+ embeddings + ChromaDB (section-aware).
-- `core/reranker.py`: cross-encoder re-ranking (stage 2 of retrieval).
-- `core/sections.py`: canonical section classifier.
-- `core/citations.py`: multi-style citation formatting.
-- `core/graph.py`: citation-graph builder.
-- `core/exporters.py`: Markdown / HTML / BibTeX / DOCX export.
-- `core/evaluation.py`: retrieval + answer-quality evaluation harness.
+## Set up and run
 
-## Quick Start
+You need Python 3.11 (or 3.12), Docker (for GROBID), and Ollama (for the local answer
+model). A Gemini API key is needed for routing, query rewriting, and reflection.
 
-1. Edit `.env` and add `GEMINI_API_KEY`.
-2. Start GROBID:
+1. Copy `.env.example` to `.env` and fill in `GEMINI_API_KEY`.
+2. Create the environment:
 
-```powershell
-docker run --rm -p 8070:8070 lfoppiano/grobid:0.8.0
-```
+   ```powershell
+   py -3.11 -m venv .venv
+   .\.venv\Scripts\Activate.ps1
+   pip install -r requirements.txt
+   ```
 
-3. Install dependencies. Python 3.11 or 3.12 is recommended because GPU and vector database packages often publish wheels there first:
+3. Start GROBID and Ollama:
 
-```powershell
-python -m venv .venv
-.\.venv\Scripts\Activate.ps1
-pip install -r requirements.txt
-```
+   ```powershell
+   docker run --rm -p 8070:8070 lfoppiano/grobid:0.8.0
+   ollama serve
+   ```
 
-4. Start the backend:
+4. Start the app, either with `.\start_app.ps1` (opens both services in new windows),
+   or by hand in two terminals:
 
-```powershell
-uvicorn backend.main:app --reload --host 127.0.0.1 --port 8000
-```
+   ```powershell
+   python -m uvicorn src.api.server:app --host 127.0.0.1 --port 8000
+   python src/website/app.py
+   ```
 
-5. Start the frontend:
+5. Open `http://127.0.0.1:8001`. The default development login is `admin` / `admin123`;
+   change it before any deployment. API health check: `http://127.0.0.1:8000/health`.
+
+Run the tests (no models, GPU, or network needed):
 
 ```powershell
-python frontend/app.py
+python -m unittest discover -s tests -v
 ```
 
-The default local frontend URL is `http://127.0.0.1:8001`. The default development login is `admin` / `admin123`. Change it before deployment.
+### Fill the library by hand (optional)
 
-## Using the app
-
-- Pick a citation style from the "Cite" dropdown in the composer; answers cite in
-  that style and the in-text markers are clickable (they open the source).
-- Each answer can be exported via the format dropdown next to "Copy"
-  (Markdown, Word, HTML, or BibTeX).
-- Conversations are saved per user; reopen past chats from the left sidebar.
-- The "Graph" link in the top bar opens the citation graph of the library.
-
-## Evaluation
-
-Measure retrieval quality and the re-ranker's contribution against the generated
-flashcards (run from the project root with the retrieval stack available):
+The app downloads and indexes papers itself during a research job. To do it by hand:
 
 ```powershell
-python core/phase1_5_dataset_builder.py        # build flashcards (needs Gemini)
-python -m core.evaluation --k 5 --limit 50      # Hit@k, MRR, bi-encoder vs two-stage
-python -m core.evaluation --k 5 --limit 20 --judge   # also answer faithfulness/correctness
+python build_knowledge/step1_find_and_download_papers.py "dense retrieval" --max-results 10
+python build_knowledge/step2_extract_text.py          # needs GROBID running
+python build_knowledge/step3_make_question_cards.py   # needs Gemini; used by the experiments
 ```
 
-The report is saved to `data/datasets/eval_report.json`.
+### Settings you are likely to change (`.env`)
 
-## Configuration knobs (`.env`)
+- `ENABLE_RERANKER`, `RERANKER_MODEL`, `RERANK_CANDIDATES`: the second search stage.
+- `ENABLE_AGENT_LOOP`, `AGENT_MAX_ITERATIONS`: the search → reflect → refine loop.
+- `BACKEND_API_KEY`: when set, the API requires a matching `X-API-Key` and the website sends it.
+- `LOCAL_LLM_PROVIDER`, `OLLAMA_MODEL`: which local model writes the answers.
+- `RAW_PDF_DIR`, `PROCESSED_TEXT_DIR`, `CHROMA_DIR`, `DATASET_DIR`, `APP_STATE_DIR`: where
+  local data lives (defaults are under `local_data/`, see `src/settings.py`).
 
-- `ENABLE_RERANKER`, `RERANKER_MODEL`, `RERANK_CANDIDATES`: two-stage retrieval.
-- `ENABLE_AGENT_LOOP`, `AGENT_MAX_ITERATIONS`: the ReAct loop (set the flag off
-  for a single retrieval pass).
-- `BACKEND_API_KEY`: when set, the backend requires a matching `X-API-Key` and the
-  frontend attaches it (leave blank for open local development).
-- `FLASK_DEBUG`: opt-in Flask debug mode (off by default).
+## Architecture
 
-## Re-indexing for sections and the citation graph
+```text
+ Browser
+    │  pages, questions, uploads
+    ▼
+ src/website  (Flask, port 8001) ── users + chats ──► local_data/app_state/app_users.sqlite3
+    │  HTTP + X-API-Key; progress streamed back (SSE)
+    ▼
+ src/api  (FastAPI, port 8000) ── research job ──► src/agent/pipeline.py
+                                                        │
+        ┌───────────────────────┬───────────────────────┼──────────────────────┐
+        ▼                       ▼                       ▼                      ▼
+  connections/gemini     connections/paper_search  connections/search_index  local model
+  (plan, reflect)        + connections/grobid      + connections/reranker    (Ollama / llama.cpp)
+                         (find + read papers)      (ChromaDB, DRAGON+)       (write the answer)
+```
 
-Section-aware retrieval and the citation graph rely on fields added later
-(`sections`, `references`). Papers extracted before then lack these, so re-run
-extraction and re-index after upgrading:
+**Entry points:** `src/api/server.py` (the `app` object run by uvicorn) and
+`src/website/app.py` (`create_app()`).
+
+**How a question flows through the code:**
+
+1. The chat page sends the question to `src/website/app.py` (`/api/research`), which saves
+   it in the conversation and forwards it to `src/api/server.py` (`/research/start`).
+2. The API starts a background job. `AgenticRagPipeline.plan()` in `src/agent/pipeline.py`
+   asks Gemini, in one call, whether to answer from the library, fetch new papers first,
+   or ask you a clarifying question, and rewrites the question into a search query.
+3. If papers are needed, `src/connections/paper_search.py` downloads them,
+   `src/connections/grobid.py` extracts their text, and `src/connections/search_index.py`
+   adds them to ChromaDB.
+4. `AgenticRagPipeline.answer()` runs the loop: search with DRAGON+, re-rank with the
+   cross-encoder, then ask Gemini whether the evidence is enough; if not, refine the
+   query and search again (two rounds by default).
+5. Citation markers from `src/logic/citations.py` are attached to each source, and the
+   local model writes the answer. Words stream back to the browser as they are written.
+
+## Results
+
+No experiment results are committed yet. Run the experiments to produce them:
 
 ```powershell
-python core/phase1_extractor.py    # re-extract: adds sections + references
+python experiments/does_reranking_find_better_sources.py --k 5 --limit 50
+python experiments/is_fine_tuned_model_better_than_base.py --gtuned gemma4-e4b-gtuned --baseline gemma4:e4b
 ```
 
-Then run an ingest/research job (or re-index) so ChromaDB picks up the section
-metadata.
+Reports are written to `results/`.
 
 ## Linking a GGUF model through Ollama
 
-This app can call Ollama for the final Gemma answer model. Keep the GGUF path out of the code and register it with Ollama instead.
-
-1. Create a `Modelfile` next to the GGUF file:
+Register the model with Ollama instead of putting its path in the code. Put a
+Modelfile next to the GGUF file (see `fine_tuning/step3_ollama.Modelfile` for the
+fine-tuned model):
 
 ```text
 FROM ./your-gemma-model.gguf
 ```
 
-2. From that folder, create the Ollama model:
-
 ```powershell
 ollama create gemma-4-e4b -f Modelfile
-ollama run gemma-4-e4b
 ```
 
-3. In `.env`, use:
+Then set `LOCAL_LLM_PROVIDER=ollama`, `OLLAMA_BASE_URL=http://127.0.0.1:11434` and
+`OLLAMA_MODEL=gemma-4-e4b` in `.env`. On RunPod, do the same inside the pod and point
+`OLLAMA_BASE_URL` at it.
 
-```text
-LOCAL_LLM_PROVIDER=ollama
-OLLAMA_BASE_URL=http://127.0.0.1:11434
-OLLAMA_MODEL=gemma-4-e4b
-```
+## More
 
-On RunPod, repeat the same Ollama model creation inside the pod and set `OLLAMA_BASE_URL` to wherever the Ollama service is reachable from the FastAPI backend.
+- Why the folders are named this way: [docs/decisions/0001-folders-named-for-a-newcomer.md](docs/decisions/0001-folders-named-for-a-newcomer.md)
+- How the project was built, phase by phase: [docs/project_history.md](docs/project_history.md)
+- Design diagrams: [docs/diagrams/](docs/diagrams/)

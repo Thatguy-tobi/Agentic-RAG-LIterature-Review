@@ -1,0 +1,35 @@
+# Ollama Modelfile for your G-Tuned Gemma 4 E4B model.
+#
+# Build steps (on the RunPod pod, after merging in Part 3):
+#   # 1. Convert the merged HF model to GGUF with llama.cpp:
+#   git clone https://github.com/ggerganov/llama.cpp && cd llama.cpp && pip install -r requirements.txt
+#   python convert_hf_to_gguf.py /workspace/models/gemma4-e4b-merged \
+#       --outfile /workspace/models/gemma4-e4b-gtuned.f16.gguf --outtype f16
+#   # 2. Quantise (smaller, faster; optional but recommended):
+#   ./llama-quantize /workspace/models/gemma4-e4b-gtuned.f16.gguf \
+#       /workspace/models/gemma4-e4b-gtuned.Q4_K_M.gguf Q4_K_M
+#   # 3. Put this file next to the .gguf and register it with Ollama:
+#   cd /workspace/models && ollama create gemma4-e4b-gtuned -f step3_ollama.Modelfile
+#   ollama run gemma4-e4b-gtuned          # smoke test
+#
+# Then in the backend .env:  OLLAMA_MODEL=gemma4-e4b-gtuned
+
+FROM ./gemma4-e4b-gtuned.Q4_K_M.gguf
+
+# Match the pipeline's generation settings (deterministic, capped length).
+PARAMETER temperature 0.2
+PARAMETER num_predict 500
+PARAMETER stop "<end_of_turn>"
+
+# ---------------------------------------------------------------------------
+# ALTERNATIVE — apply the LoRA adapter on top of the stock base instead of
+# merging (skip Part 3's merge). Convert the adapter, then replace the FROM
+# line above with the two lines below:
+#   python convert_lora_to_gguf.py /workspace/checkpoint-5547 --outfile adapter.gguf
+#
+#   FROM gemma4:e4b
+#   ADAPTER ./adapter.gguf
+#
+# Note: this depends on llama.cpp/Ollama supporting Gemma 4 LoRA adapters; if
+# conversion errors, use the merged-GGUF route above (it always works).
+# ---------------------------------------------------------------------------

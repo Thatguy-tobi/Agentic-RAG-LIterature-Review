@@ -12,24 +12,32 @@ class TelemetryTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls._tmp = tempfile.TemporaryDirectory()
+        # Point every data folder the activity log could touch at a temp folder,
+        # so the tests never write into the real local_data/ databases.
         os.environ["CHROMA_DIR"] = str(Path(cls._tmp.name) / "chroma")
-        from core.config import get_settings
+        os.environ["APP_STATE_DIR"] = str(Path(cls._tmp.name) / "app_state")
+        from src.settings import get_settings
 
         get_settings.cache_clear()
-        from core import telemetry
+        from src.monitoring import activity_log as telemetry
 
         cls.telemetry = telemetry
 
     @classmethod
     def tearDownClass(cls):
         os.environ.pop("CHROMA_DIR", None)
-        from core.config import get_settings
+        os.environ.pop("APP_STATE_DIR", None)
+        from src.settings import get_settings
 
         get_settings.cache_clear()
         try:
             cls._tmp.cleanup()
         except (PermissionError, OSError):
             pass  # Windows may hold the WAL file briefly
+
+    def test_uses_temp_database(self):
+        db = self.telemetry._db_path().resolve()
+        self.assertTrue(str(db).startswith(str(Path(self._tmp.name).resolve())), db)
 
     def test_emit_and_query(self):
         t = self.telemetry

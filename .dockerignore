@@ -1,7 +1,8 @@
 .venv/
+local_data/
 data/
 logs/
-frontend/
+src/website/
 docs/
 __pycache__/
 *.pyc

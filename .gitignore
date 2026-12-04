@@ -10,7 +10,10 @@ __pycache__/
 *.pyc
 *.pyo
 
-# Data and runtime state (large binaries, user DB, vector index, downloads)
+# Everything made on your machine: downloaded PDFs, extracted text, search
+# index, training data, user and activity databases, logs. See src/settings.py.
+local_data/
+# Old names of the same folders, kept so a leftover copy is never committed.
 data/
 logs/
 

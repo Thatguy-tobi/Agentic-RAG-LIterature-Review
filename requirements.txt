@@ -21,7 +21,7 @@ semanticscholar>=0.8.4
 torch>=2.4.1
 transformers>=4.44.2
 # accelerate is required by the transformers serving path (device_map="auto")
-# in core/rag_pipeline.py; without it, local generation falls back.
+# in src/agent/pipeline.py; without it, local generation falls back.
 accelerate>=0.33.0
 uvicorn>=0.30.6
 Werkzeug>=3.0.4
