@@ -27,3 +27,6 @@ logs/
 Thumbs.db
 .DS_Store
 .claude/settings.local.json
+
+# Personal run-and-deploy guide: kept on this computer only.
+docs/run-and-deploy.html

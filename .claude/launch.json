@@ -2,10 +2,16 @@
   "version": "0.0.1",
   "configurations": [
     {
-      "name": "frontend",
-      "runtimeExecutable": "C:\\Users\\Work\\Documents\\FYP\\.venv\\Scripts\\python.exe",
+      "name": "website",
+      "runtimeExecutable": ".venv/Scripts/python.exe",
       "runtimeArgs": ["src/website/app.py"],
       "port": 9001
+    },
+    {
+      "name": "api",
+      "runtimeExecutable": ".venv/Scripts/python.exe",
+      "runtimeArgs": ["-m", "uvicorn", "src.api.server:app", "--host", "127.0.0.1", "--port", "9000"],
+      "port": 9000
     }
   ]
 }

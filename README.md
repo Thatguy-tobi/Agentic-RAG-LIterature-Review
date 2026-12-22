@@ -57,8 +57,13 @@ model). A Gemini API key is needed for routing, query rewriting, and reflection.
    python src/website/app.py
    ```
 
-5. Open `http://127.0.0.1:8001`. The default development login is `admin` / `admin123`;
-   change it before any deployment. API health check: `http://127.0.0.1:8000/health`.
+5. Open `http://127.0.0.1:8001` (or the `FRONTEND_PORT` in your `.env`). Log in with
+   `APP_USERNAME` / `APP_PASSWORD` from `.env`: that is `admin` / `change-me` if you copied
+   `.env.example` unchanged, or `admin` / `admin123` if `APP_PASSWORD` is not set. These only
+   create the first admin account when the user database is empty; change the password
+   before any deployment. API health check: `http://127.0.0.1:8000/health`.
+   `start_app.ps1` reads the ports from `.env`, so it always starts the API on the port the
+   website expects (`BACKEND_BASE_URL`).
 
 Run the tests (no models, GPU, or network needed):
 
