@@ -30,8 +30,8 @@
   - JavaScript, HTML, CSS (no front-end framework) [frontend/static/js/, frontend/templates/, frontend/static/css/]
   - Docker [Dockerfile], Gunicorn [requirements-frontend.txt], PowerShell [run_all.ps1]
   - PlantUML, draw.io (design diagrams) [docs/diagrams/]
-- repo: https://github.com/Thatguy-tobi/Final-Year-Project.git [git remote -v]
-- private: false — GitHub reports the repository as PUBLIC [gh repo view]
+- repo: https://github.com/Thatguy-tobi/Agentic-RAG-LIterature-Review.git (renamed from Final-Year-Project) [git remote -v]
+- private: false — GitHub reports the repository as PUBLIC (checked 2026-12-22) [gh repo view]
 - live: none — no demo or deployed URL appears in the repo; only localhost URLs are given [README.md, run_all.ps1]
 - category: AI research assistant
 - highlight: 7 citation styles (APA, MLA, IEEE, AMA, Harvard, Chicago, Vancouver) [README.md, core/citations.py]
@@ -116,11 +116,11 @@ Needs Tobi's input. (The repo explains design reasons, e.g. why a cross-encoder 
 [README.md, docs/diagrams/00_architecture.md, backend/main.py, frontend/app.py]
 
 ## Cover suggestion
-A short screen recording of the chat page (`/chat`) answering one question: the live reasoning steps (search → reflect → refine), the answer streaming in, then clicking an inline citation pill so the matching source card opens. Choose a citation style from the "Cite" dropdown first. This shows the agent loop, streaming, and citations in one capture [README.md, frontend/templates/chat.html, frontend/static/js/chat.js]. A still alternative is the Control Center Overview page (`/admin`) [frontend/templates/control_center.html]. Use the real app with a populated library; do not use the landing page metric card (see Open questions).
+A short screen recording of the chat page (`/chat`) answering one question: the live reasoning steps (search → reflect → refine), the answer streaming in, then clicking an inline citation pill so the matching source card opens. Choose a citation style from the "Cite" dropdown first. This shows the agent loop, streaming, and citations in one capture [README.md, frontend/templates/chat.html, frontend/static/js/chat.js]. A still alternative is the Control Center Overview page (`/admin`) [frontend/templates/control_center.html]. Use the real app with a populated library.
 
 ## Open questions
 - Is the project finished or still in progress? The "Current TODOs" list in PROJECT_HISTORY.md is partly stale (e.g. "persistent chat history" is listed but was built in Phase 4).
-- The landing page shows "Retrieval hit@5 0.92" [frontend/templates/landing.html]. No evaluation report is committed (`data/` is gitignored), so this number cannot be verified from the repo. Is it a real measured result or a placeholder? Do not use it until confirmed.
+- The landing page used to show "Retrieval hit@5 0.92", which no committed report backed up. It was removed from `src/website/templates/landing.html` on 2026-12-22. Do not quote any retrieval number until an experiment report exists in `results/`.
 - Were the evaluation (`core/evaluation.py`) and G-Tuned vs. baseline comparison (`scripts/compare_gtuning.py`) ever run? What were the results, how many papers and flashcards?
 - Was the fine-tuned model actually trained and served? Scripts mention `checkpoint-5547` and an A6000 RunPod pod, but no results are in the repo [scripts/merge_lora.py, scripts/compare_gtuning.py].
 - Was it ever deployed to Render / RunPod? No live URL is in the repo.
